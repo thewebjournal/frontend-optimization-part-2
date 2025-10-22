@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Network Optimization — MessagePack Demo</title>
+    <script type="module">
+        import { encode, decode } from "https://cdn.jsdelivr.net/npm/@msgpack/msgpack@3.0.0/+esm";
+
+        // Big data example
+        const bigData = {
+            users: Array.from({ length: 70000 }, (_, i) => ({
+                id: i + 1,
+                name: `User_${i + 1}`,
+                email: `user${i + 1}@example.com`,
+                score: Math.round(Math.random() * 10000),
+                active: Math.random() > 0.5,
+            })),
+        };
+
+        // Encode
+        const jsonString = JSON.stringify(bigData);
+        const msgpackBuffer = encode(bigData);
+
+        // Decode
+        const unpacked = decode(msgpackBuffer);
+
+        // Calculate size
+        const jsonSizeKB = (new TextEncoder().encode(jsonString).length / 1024).toFixed(2);
+        const msgpackSizeKB = (msgpackBuffer.byteLength / 1024).toFixed(2);
+        const reduction = (((jsonSizeKB - msgpackSizeKB) / jsonSizeKB) * 100).toFixed(1);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("json-size").textContent = `${jsonSizeKB} KB`;
+            document.getElementById("msgpack-size").textContent = `${msgpackSizeKB} KB`;
+            document.getElementById("saving").textContent = `${reduction}% smaller`;
+        });
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #61dafb;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            gap: 60px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            padding: 30px;
+            width: 280px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(97, 218, 251, 0.2);
+        }
+
+        .size {
+            font-size: 1.8rem;
+            color: #61dafb;
+            margin: 10px 0;
+        }
+
+        .label {
+            color: #ccc;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            margin-top: 60px;
+            font-size: 1rem;
+            color: #999;
+        }
+
+        .saving {
+            font-size: 1.2rem;
+            color: #00ff99;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<h1>🌐 Network Optimization — MessagePack Demo</h1>
+<p class="fade-in">
+    Instead of sending massive JSON files, we can use <span style="color:#61dafb;">MessagePack</span> —
+    a compact binary format that’s smaller and faster to transfer.
+</p>
+
+<div class="container fade-in">
+    <div class="card">
+        <div class="label">📦 JSON Size</div>
+        <div class="size" id="json-size">...</div>
+    </div>
+    <div class="card">
+        <div class="label">⚡ MessagePack Size</div>
+        <div class="size" id="msgpack-size">...</div>
+    </div>
+</div>
+
+<div class="saving fade-in" id="saving">Calculating...</div>
+
+<footer>
+    🚀 Smaller payloads = faster network = better UX.
+</footer>
+</body>
+</html>

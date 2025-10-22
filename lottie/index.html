@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lightweight Formats Demo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #61dafb;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            max-width: 720px;
+            text-align: center;
+            color: #c5c5c5;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .section {
+            margin-top: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 60px;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            width: 420px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(97, 218, 251, 0.2);
+        }
+
+        .code {
+            background: #12141b;
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            color: #dcdcdc;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .highlight {
+            color: #61dafb;
+        }
+
+        .animation-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            height: 260px;
+            background: #101217;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .file-info {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            color: #aaa;
+            background: linear-gradient(90deg, rgba(97,218,251,0.1), rgba(0,0,0,0));
+            padding: 6px 12px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .file-info strong {
+            color: #61dafb;
+            font-weight: 600;
+        }
+
+        /* Font demo section */
+        .font-demo {
+            margin-top: 40px;
+            background: #12141b;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            width: 420px;
+        }
+
+        .font-demo h2 {
+            color: #61dafb;
+            margin-bottom: 1rem;
+        }
+
+        .font-demo p {
+            font-size: 1.2rem;
+            color: #eaeaea;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        footer {
+            margin-top: 80px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<h1>🧩 Use Lightweight Formats — Lottie, SVG, WOFF2</h1>
+<p class="fade-in">
+    Not all files are created equal. Heavy GIFs and MP4s slow your site down.
+    Switch to <span class="highlight">Lottie</span> for animations, <span class="highlight">SVG</span> for icons, and <span class="highlight">WOFF2</span> for fonts.
+</p>
+
+<div class="font-demo fade-in">
+    <h2>⚙️ Font Optimization (WOFF2)</h2>
+    <div class="code">
+        @font-face {<br>
+        &nbsp;&nbsp;font-family: "Inter";<br>
+        &nbsp;&nbsp;src: url("/fonts/inter.woff2") format("woff2");<br>
+        &nbsp;&nbsp;font-display: swap;<br>
+        }
+    </div>
+    <p>“WOFF2 loads faster and looks just as sharp.”</p>
+    <div class="file-info">💾 Font size: <strong>80 KB</strong> vs <strong>260 KB</strong> (TTF)</div>
+</div>
+
+<footer>
+    🌐 Lightweight formats = faster loads, smoother UX.
+</footer>
+
+<script>
+    lottie.loadAnimation({
+        container: document.getElementById("hero-animation"),
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        path: "lottie.json"
+    });
+</script>
+</body>
+</html>

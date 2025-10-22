@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Debounce vs Throttle Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 60px 20px;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #61dafb;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        p {
+            max-width: 700px;
+            text-align: center;
+            color: #c5c5c5;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            gap: 60px;
+            justify-content: center;
+            align-items: flex-start;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            width: 360px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(97, 218, 251, 0.2);
+        }
+
+        .label {
+            color: #61dafb;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .counter {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #fff;
+        }
+
+        .event-box {
+            width: 100%;
+            height: 150px;
+            background: #12141b;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            border: 1px solid #2a2e3d;
+            transition: background 0.3s ease;
+        }
+
+        .event-box.active {
+            background: #2a2e3d;
+        }
+
+        footer {
+            margin-top: 60px;
+            color: #666;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .highlight {
+            color: #61dafb;
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ Debounce & Throttle — Taming Frequent Events</h1>
+<p>
+    Some events fire <span class="highlight">hundreds of times per second</span> — like <code>resize</code> or <code>scroll</code>.
+    Without control, they can easily hurt performance.<br>
+    Here’s how <b>debounce</b> and <b>throttle</b> keep things smooth.
+</p>
+
+<div class="container">
+    <div class="card">
+        <div class="label">🌀 Normal (No Control)</div>
+        <div class="counter" id="normalCount">0</div>
+        <div class="event-box" id="normalBox">Resize Window</div>
+    </div>
+
+    <div class="card">
+        <div class="label">⏱️ Throttle (1s)</div>
+        <div class="counter" id="throttleCount">0</div>
+        <div class="event-box" id="throttleBox">Resize Window</div>
+    </div>
+
+    <div class="card">
+        <div class="label">💤 Debounce (1s)</div>
+        <div class="counter" id="debounceCount">0</div>
+        <div class="event-box" id="debounceBox">Resize Window</div>
+    </div>
+</div>
+
+<footer>
+    💡 <b>Throttle</b> runs at intervals even while resizing.
+    <b>Debounce</b> waits until you stop resizing.
+</footer>
+
+<script>
+    // Basic counters
+    let normal = 0;
+    let throttleCount = 0;
+    let debounceCount = 0;
+
+    const normalEl = document.getElementById('normalCount');
+    const throttleEl = document.getElementById('throttleCount');
+    const debounceEl = document.getElementById('debounceCount');
+
+    const normalBox = document.getElementById('normalBox');
+    const throttleBox = document.getElementById('throttleBox');
+    const debounceBox = document.getElementById('debounceBox');
+
+    // Throttle function
+    function throttle(fn, wait) {
+        let lastTime = 0;
+        return function (...args) {
+            const now = Date.now();
+            if (now - lastTime >= wait) {
+                fn.apply(this, args);
+                lastTime = now;
+            }
+        };
+    }
+
+    // Debounce function
+    function debounce(fn, delay) {
+        let timer;
+        return function (...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn.apply(this, args), delay);
+        };
+    }
+
+    // Normal resize
+    window.addEventListener('resize', () => {
+        normal++;
+        normalEl.textContent = normal;
+        flashBox(normalBox);
+    });
+
+    // Throttled resize
+    window.addEventListener('resize', throttle(() => {
+        throttleCount++;
+        throttleEl.textContent = throttleCount;
+        flashBox(throttleBox);
+    }, 1000));
+
+    // Debounced resize
+    window.addEventListener('resize', debounce(() => {
+        debounceCount++;
+        debounceEl.textContent = debounceCount;
+        flashBox(debounceBox);
+    }, 1000));
+
+    function flashBox(box) {
+        box.classList.add('active');
+        setTimeout(() => box.classList.remove('active'), 200);
+    }
+</script>
+</body>
+</html>

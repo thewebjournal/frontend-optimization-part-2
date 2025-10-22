@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Optimization Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #61dafb;
+            text-align: center;
+        }
+
+        p {
+            max-width: 700px;
+            text-align: center;
+            line-height: 1.6;
+            color: #c5c5c5;
+        }
+
+        .container {
+            display: flex;
+            gap: 60px;
+            margin-top: 60px;
+            align-items: start;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 520px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(97, 218, 251, 0.2);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            color: #61dafb;
+            margin-bottom: 1rem;
+        }
+
+        .code {
+            background: #12141b;
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            color: #dcdcdc;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .highlight {
+            color: #61dafb;
+        }
+
+        .image-preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 15px;
+            background: #101217;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 180px;
+            position: relative;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .image-info {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #aaa;
+            background: linear-gradient(90deg, rgba(97,218,251,0.1), rgba(0,0,0,0));
+            padding: 6px 12px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .image-info strong {
+            color: #61dafb;
+            font-weight: 600;
+        }
+
+        footer {
+            margin-top: 80px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<h1>🖼️ Image Optimization — The Easiest Win</h1>
+<p class="fade-in">
+    JPEG and PNG are old-school. If you’re still shipping those, you’re basically sending a brick over the internet.
+    Switch to <span class="highlight">WebP</span> — up to 80% smaller, same quality.
+</p>
+
+<div class="container fade-in">
+    <div class="card">
+        <h2>❌ Old Way</h2>
+        <div class="code">
+            &lt;img src="hello-banner.jpg" alt="Hero banner" /&gt;
+        </div>
+        <div class="image-preview">
+            <img src="./img/1.jpg" alt="Old banner" />
+        </div>
+        <div>
+            <div class="image-info">💾 File size: <strong>1.2 MB</strong></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>✅ New Way</h2>
+        <div class="code">
+            &lt;picture&gt;<br>
+            &nbsp;&nbsp;&lt;source srcset="hello-banner.webp" type="image/webp" /&gt;<br>
+            &nbsp;&nbsp;&lt;img src="hello-banner.jpg" alt="Hello banner" loading="lazy" /&gt;<br>
+            &lt;/picture&gt;
+        </div>
+        <div class="image-preview">
+            <picture>
+                <source srcset="./img/2.webp" type="image/webp" />
+                <img src="https://via.placeholder.com/320x180.jpg?text=JPEG+240KB" alt="Optimized banner" loading="lazy" />
+            </picture>
+        </div>
+        <div>
+            <div class="image-info">💾 File size: <strong>240 KB</strong> — <span style="color:#53f9a4;">≈80% smaller</span></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    ⚡ WebP for the win — faster, lighter, cleaner.
+</footer>
+</body>
+</html>
