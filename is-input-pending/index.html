@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>isInputPending Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        h1 { color: #61dafb; margin-bottom: 20px; text-align: center; }
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: 600;
+        }
+        button:hover { background: #48c1e8; }
+        .log {
+            font-family: monospace;
+            background: #12141b;
+            border-radius: 10px;
+            padding: 12px;
+            width: 600px;
+            height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ navigator.scheduling.isInputPending() Demo</h1>
+<button id="startLoop">Start Heavy Loop</button>
+<button id="clickMe">Click Me!</button>
+<div class="log" id="log"></div>
+
+<script>
+    const logEl = document.getElementById('log');
+    const startBtn = document.getElementById('startLoop');
+    const clickBtn = document.getElementById('clickMe');
+
+    function log(msg) {
+        logEl.textContent += msg + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // Simulated heavy task
+    function heavyLoop(steps = 3000) {
+        log('🚀 Starting heavy loop...');
+        let i = 0;
+
+        function step() {
+            // Artificial delay
+            const start = performance.now();
+            while (performance.now() - start < 2) {} // ~2ms per step
+
+            i++;
+
+            // Check if user input is pending
+            if (navigator.scheduling && navigator.scheduling.isInputPending()) {
+                log('⚠️ Input pending — pausing loop to stay responsive');
+                setTimeout(step, 0); // pause, let browser handle input
+                return;
+            }
+
+            if (i < steps) {
+                step();
+            } else {
+                log('✅ Heavy loop finished');
+            }
+        }
+
+        step();
+    }
+
+    // Button event listeners
+    startBtn.addEventListener('click', () => heavyLoop());
+    clickBtn.addEventListener('click', () => log('👍 Button clicked!'));
+</script>
+
+</body>
+</html>

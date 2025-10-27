@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Proxy Auto-Cached Fetch Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #61dafb;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            width: 400px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.4);
+        }
+
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #48c1e8;
+        }
+
+        .output {
+            margin-top: 20px;
+            font-family: monospace;
+            background: #12141b;
+            border-radius: 10px;
+            padding: 12px;
+            height: 120px;
+            overflow-y: auto;
+            color: #9be89b;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🌐 Proxy — Auto-Cached Fetch</h1>
+
+<div class="card">
+    <button id="getPost">Get Post #1</button>
+    <button id="getPostAgain">Get Post #1 Again</button>
+    <div class="output" id="output"></div>
+</div>
+
+<script>
+    const output = document.getElementById('output');
+
+    const cachedFetch = new Proxy(fetch, {
+        apply(target, thisArg, args) {
+            const url = args[0];
+            if (cachedFetch.cache[url]) {
+                output.innerHTML += `⚡ Returning cached data for ${url}\n`;
+                output.scrollTop = output.scrollHeight;
+                return Promise.resolve(cachedFetch.cache[url]);
+            }
+            output.innerHTML += `⏳ Fetching ${url}...\n`;
+            output.scrollTop = output.scrollHeight;
+            return target(...args)
+                .then(res => res.clone().json())
+                .then(data => {
+                    cachedFetch.cache[url] = data;
+                    output.innerHTML += `✅ Fetched and cached ${url}\n`;
+                    output.scrollTop = output.scrollHeight;
+                    return data;
+                });
+        }
+    });
+    cachedFetch.cache = {};
+
+    document.getElementById('getPost').addEventListener('click', () => {
+        cachedFetch('https://jsonplaceholder.typicode.com/posts/1')
+            .then(data => {
+                output.innerHTML += `Post title: ${data.title}\n`;
+                output.scrollTop = output.scrollHeight;
+            });
+    });
+
+    document.getElementById('getPostAgain').addEventListener('click', () => {
+        cachedFetch('https://jsonplaceholder.typicode.com/posts/1')
+            .then(data => {
+                output.innerHTML += `Post title: ${data.title}\n`;
+                output.scrollTop = output.scrollHeight;
+            });
+    });
+</script>
+
+</body>
+</html>

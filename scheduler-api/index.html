@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scheduler API Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        h1 { color: #61dafb; margin-bottom: 20px; text-align: center; }
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: 600;
+        }
+        button:hover { background: #48c1e8; }
+        .log {
+            font-family: monospace;
+            background: #12141b;
+            border-radius: 10px;
+            padding: 12px;
+            width: 500px;
+            height: 250px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ Scheduler API Demo</h1>
+<button id="runTasks">Run Tasks</button>
+<div class="log" id="log"></div>
+
+<script>
+    const logEl = document.getElementById('log');
+
+    function log(msg) {
+        logEl.textContent += msg + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // Check if Scheduler API is supported
+    if (!('scheduler' in window)) {
+        log("⚠️ Scheduler API not supported in this browser.");
+    }
+
+    // Example functions
+    function userBlockingTask() {
+        log("🔥 User-blocking task executed — UI stays responsive!");
+    }
+
+    function backgroundTask() {
+        log("🌿 Background task executed — runs when browser is idle");
+    }
+
+    document.getElementById('runTasks').addEventListener('click', () => {
+        log("🚀 Posting tasks...");
+
+        // Schedule background tasks
+        for (let i = 1; i <= 5; i++) {
+            scheduler.postTask(() => backgroundTask(), { priority: 'background' });
+        }
+
+        // Schedule user-blocking tasks
+        for (let i = 1; i <= 3; i++) {
+            scheduler.postTask(() => userBlockingTask(), { priority: 'user-blocking' });
+        }
+
+        log("✅ Tasks scheduled. Watch the order they execute!");
+    });
+</script>
+
+</body>
+</html>

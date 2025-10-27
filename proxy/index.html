@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Proxy Memoization Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #61dafb;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #c5c5c5;
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.4);
+            padding: 30px;
+            width: 360px;
+            text-align: center;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #48c1e8;
+        }
+
+        .log {
+            margin-top: 20px;
+            background: #12141b;
+            padding: 14px;
+            border-radius: 10px;
+            font-family: monospace;
+            height: 120px;
+            overflow-y: auto;
+            color: #9be89b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🧠 Proxy — Smart Caching</h1>
+<p>
+    The Proxy intercepts property access and caches the results of expensive calculations.
+    Next time you ask for the same thing — it’s instant ⚡
+</p>
+
+<div class="card">
+    <input type="number" id="numInput" placeholder="Enter a number..." />
+    <button id="calcBtn">Calculate</button>
+    <div class="log" id="log"></div>
+</div>
+
+<script>
+    const log = (msg) => {
+        const box = document.getElementById('log');
+        box.textContent += msg + "\n";
+        box.scrollTop = box.scrollHeight;
+    };
+
+    function expensiveCalc(x) {
+        log(`🧮 Calculating square of ${x}...`);
+        const start = performance.now();
+        while (performance.now() - start < 600) {} // simulate heavy work
+        return x ** 2;
+    }
+
+    const cache = new Proxy({}, {
+        get(target, key) {
+            if (!(key in target)) {
+                target[key] = expensiveCalc(Number(key));
+                log(`✅ Stored ${key}² = ${target[key]} in cache`);
+            } else {
+                log(`⚡ From cache: ${key}² = ${target[key]}`);
+            }
+            return target[key];
+        }
+    });
+
+    document.getElementById('calcBtn').addEventListener('click', () => {
+        const num = document.getElementById('numInput').value;
+        if (num === '') return;
+        log(`\n➡️ Accessing cache[${num}]`);
+        const result = cache[num];
+        log(`Result: ${result}`);
+    });
+</script>
+
+</body>
+</html>

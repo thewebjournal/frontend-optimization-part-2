@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Template Lazy Render Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            min-height: 100vh;
+        }
+        h1 { color: #61dafb; margin-bottom: 20px; text-align: center; }
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: 600;
+        }
+        button:hover { background: #48c1e8; }
+        .container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card {
+            background: #1a1c24;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(97, 218, 251, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ Template Lazy Render Demo</h1>
+<button id="addCard">Add User Card</button>
+
+<div class="container" id="container"></div>
+
+<!-- Template -->
+<template id="user-card">
+    <div class="card">
+        <h2>User Name</h2>
+        <p>Email: user@example.com</p>
+    </div>
+</template>
+
+<script>
+    const container = document.getElementById('container');
+    const template = document.getElementById('user-card');
+
+    document.getElementById('addCard').addEventListener('click', () => {
+        // Clone template content and append
+        const clone = template.content.cloneNode(true);
+        container.appendChild(clone);
+    });
+</script>
+
+</body>
+</html>

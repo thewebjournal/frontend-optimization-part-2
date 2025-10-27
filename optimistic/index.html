@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimistic vs Normal Like Demo</title>
+    <style>
+        body {
+            font-family: "Inter", system-ui, sans-serif;
+            background: radial-gradient(circle at top left, #0f172a, #000);
+            color: #eaeaea;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #61dafb;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .column h2 {
+            color: #fb923c;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .post {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .post:hover {
+            transform: translateY(-5px);
+        }
+
+        .like-btn {
+            background: linear-gradient(135deg, #61dafb, #4caf50);
+            border: none;
+            border-radius: 12px;
+            color: #0f1117;
+            font-weight: 600;
+            padding: 8px 16px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .like-btn.liked {
+            color: #ff0066;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255,0,102,0.4);
+        }
+
+        .like-btn.loading::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-top-color: #61dafb;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 1s linear infinite;
+        }
+
+        .like-btn.error-flash {
+            background: #ff0066;
+            transform: scale(1.05);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            color: #ff0066;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<h1>💬 Optimistic vs Normal Like Demo</h1>
+<div class="container">
+    <!-- Обычный способ -->
+    <div class="column">
+        <h2>Normal Update (waits for server)</h2>
+        <div class="post" id="post-normal-1">
+            <p>Post 1</p>
+            <button class="like-btn" id="normal-1">Like ❤️</button>
+        </div>
+        <div class="post" id="post-normal-2">
+            <p>Post 2</p>
+            <button class="like-btn" id="normal-2">Like ❤️</button>
+        </div>
+    </div>
+
+    <!-- Оптимистичное обновление -->
+    <div class="column">
+        <h2>Optimistic Update</h2>
+        <div class="post" id="post-opt-1">
+            <p>Post 1</p>
+            <button class="like-btn" id="like-1">Like ❤️</button>
+        </div>
+        <div class="post" id="post-opt-2">
+            <p>Post 2</p>
+            <button class="like-btn" id="like-2">Like ❤️</button>
+        </div>
+    </div>
+</div>
+
+<script src="like-demo.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BroadcastChannel Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        h1 { color: #61dafb; margin-bottom: 20px; }
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        button:hover { background: #48c1e8; }
+        .log {
+            font-family: monospace;
+            background: #12141b;
+            border-radius: 10px;
+            padding: 12px;
+            width: 600px;
+            height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ BroadcastChannel Demo</h1>
+<button id="sendMessage">Send Ping</button>
+<div class="log" id="log"></div>
+
+<script>
+    const logEl = document.getElementById('log');
+    function log(message) {
+        logEl.textContent += message + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // Create a channel
+    const channel = new BroadcastChannel('app');
+
+    // Listen for messages from other tabs
+    channel.onmessage = e => log(`📨 From another tab: ${e.data}`);
+
+    // Send message to other tabs
+    document.getElementById('sendMessage').addEventListener('click', () => {
+        const message = 'Ping!';
+        log(`📤 Sending: ${message}`);
+        channel.postMessage(message);
+    });
+</script>
+
+</body>
+</html>

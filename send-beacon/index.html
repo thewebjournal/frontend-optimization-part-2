@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fetch During Page Unload</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        h1 {
+            color: #61dafb;
+            margin-bottom: 20px;
+        }
+
+        .scene {
+            position: relative;
+            width: 600px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1a1c24;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .client, .server {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .client {
+            background: #61dafb;
+            color: #0f1117;
+        }
+
+        .server {
+            background: #222;
+            color: #61dafb;
+            border: 2px dashed #61dafb;
+        }
+
+        .arrow {
+            position: absolute;
+            left: 120px;
+            width: 0;
+            height: 4px;
+            background: #61dafb;
+            top: 50%;
+            transform: translateY(-50%);
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+
+        .message {
+            position: absolute;
+            left: 120px;
+            top: calc(50% - 12px);
+            width: 24px;
+            height: 24px;
+            background: #61dafb;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+        }
+
+        .explode {
+            animation: explode 0.4s forwards;
+        }
+
+        @keyframes explode {
+            from { transform: scale(1); opacity: 1; background: #61dafb; }
+            to { transform: scale(2.5); opacity: 0; background: #ff5252; }
+        }
+
+        button {
+            margin-top: 40px;
+            padding: 12px 24px;
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #48c1e8;
+        }
+
+        p {
+            margin-top: 20px;
+            color: #c5c5c5;
+        }
+    </style>
+</head>
+<body>
+
+<h1>💥 Fetch Lost on Page Unload</h1>
+
+<div class="scene">
+    <div class="client">PAGE</div>
+    <div class="server">SERVER</div>
+    <div class="arrow" id="arrow"></div>
+    <div class="message" id="message"></div>
+</div>
+
+<button id="sendBtn">Click before page unload</button>
+<p id="log"></p>
+
+<script>
+    const btn = document.getElementById('sendBtn');
+    const arrow = document.getElementById('arrow');
+    const message = document.getElementById('message');
+    const log = document.getElementById('log');
+
+    btn.addEventListener('click', () => {
+        // ❌ This often fails during page unload
+        window.addEventListener("unload", () => {
+            fetch("/analytics", {
+                method: "POST",
+                body: JSON.stringify({ event: "page_exit" }),
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

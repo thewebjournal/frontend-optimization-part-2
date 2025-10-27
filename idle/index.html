@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>requestIdleCallback — Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #61dafb;
+            text-align: center;
+        }
+
+        p {
+            max-width: 700px;
+            text-align: center;
+            line-height: 1.6;
+            color: #c5c5c5;
+        }
+
+        .container {
+            display: flex;
+            gap: 60px;
+            margin-top: 60px;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 340px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(97, 218, 251, 0.2);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            color: #61dafb;
+            margin-bottom: 1rem;
+        }
+
+        .code {
+            background: #12141b;
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            color: #dcdcdc;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .highlight {
+            color: #61dafb;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #61dafb;
+            color: #0f1117;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #48c1e8;
+        }
+
+        .log {
+            background: #12141b;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            color: #9be89b;
+            margin-top: 10px;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+
+        .spinner {
+            margin-top: 40px;
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(97,218,251,0.2);
+            border-top-color: #61dafb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .paused {
+            animation-play-state: paused;
+        }
+
+        footer {
+            margin-top: 80px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 0px rgba(97,218,251,0.2); }
+            to { box-shadow: 0 0 25px rgba(97,218,251,0.4); }
+        }
+    </style>
+</head>
+<body>
+<h1>🧩 <span class="highlight">requestIdleCallback()</span></h1>
+<p class="fade-in">
+    This API allows you to run non-critical tasks when the browser is idle — without blocking main operations or animations.
+</p>
+
+<div class="spinner" id="spinner"></div>
+
+<div class="container fade-in">
+    <div class="card">
+        <h2>🧠 Main Thread Work</h2>
+        <div class="code">
+            function heavyWork(ms) {<br>
+            &nbsp;&nbsp;const end = performance.now() + ms;<br>
+            &nbsp;&nbsp;while (performance.now() &lt; end) {}<br>
+            }
+        </div>
+        <button id="runMainTasks">Block Main Thread (3 sec)</button>
+        <div class="log" id="mainLog"></div>
+    </div>
+
+    <div class="card pulse">
+        <h2>🌿 Background Tasks (Idle)</h2>
+        <div class="code">
+            requestIdleCallback((deadline) =&gt; {<br>
+            &nbsp;&nbsp;while (deadline.timeRemaining() &gt; 0 &amp;&amp; tasks.length &gt; 0) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;runTask(tasks.pop());<br>
+            &nbsp;&nbsp;}<br>
+            });
+        </div>
+        <button id="runIdleTasks">Schedule Idle Tasks</button>
+        <div class="log" id="idleLog"></div>
+    </div>
+</div>
+
+<footer>
+    ⚡ Idle tasks run only when the browser is free.
+</footer>
+
+<script>
+    const spinner = document.getElementById('spinner');
+    const mainLog = document.getElementById('mainLog');
+    const idleLog = document.getElementById('idleLog');
+    const mainBtn = document.getElementById('runMainTasks');
+    const idleBtn = document.getElementById('runIdleTasks');
+
+    const log = (element, message) => {
+        element.textContent += message + "\n";
+        element.scrollTop = element.scrollHeight;
+    };
+
+    function heavyWork(ms) {
+        const end = performance.now() + ms;
+        while (performance.now() < end) {}
+    }
+
+    mainBtn.addEventListener('click', () => {
+        log(mainLog, '🚀 Starting heavy work (3 sec)...');
+
+        spinner.classList.add('paused');
+
+        setTimeout(() => {
+            const start = performance.now();
+            heavyWork(3000);
+            const end = performance.now();
+
+            spinner.classList.remove('paused');
+            log(mainLog, `✅ Main thread is free again (took ${(end - start).toFixed(0)} ms)`);
+        }, 50);
+    });
+
+    const tasks = Array.from({ length: 8 }, (_, i) => `📦 Task #${i + 1}`);
+
+    function runTask(task) {
+        log(idleLog, `${task} executed`);
+    }
+
+    idleBtn.addEventListener('click', () => {
+        log(idleLog, '🕐 Scheduling idle tasks...');
+
+        requestIdleCallback((deadline) => {
+            if (tasks.length > 0 && deadline.timeRemaining() > 0) {
+                runTask(tasks.pop());
+                log(idleLog, '✅ Task done during idle');
+            } else {
+                log(idleLog, '⏳ No tasks or not enough idle time');
+            }
+        }, { timeout: 5000 });
+    });
+</script>
+</body>
+</html>

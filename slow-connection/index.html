@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Network Information API Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        h1 { color: #61dafb; margin-bottom: 20px; }
+        .status { margin: 10px 0; font-family: monospace; }
+        .content { margin-top: 20px; display: flex; gap: 20px; align-items: center; }
+        img, video { width: 200px; border-radius: 10px; background: #222; }
+    </style>
+</head>
+<body>
+
+<h1>🔋 Adaptive Content Demo</h1>
+<div class="status" id="networkStatus">Checking network...</div>
+
+<div class="content">
+    <video id="demoVideo" controls muted autoplay loop>
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+    </video>
+    <img id="demoImage" src="https://via.placeholder.com/400x200.png?text=High+Res" alt="Demo Image">
+</div>
+
+<script>
+    const statusEl = document.getElementById('networkStatus');
+    const videoEl = document.getElementById('demoVideo');
+    const imgEl = document.getElementById('demoImage');
+
+    function adaptToNetwork() {
+        if (!navigator.connection) {
+            statusEl.textContent = 'Network Information API not supported';
+            return;
+        }
+
+        const { downlink, effectiveType } = navigator.connection;
+        statusEl.textContent = `Connection: ${downlink} Mbps, type: ${effectiveType}`;
+
+        if (downlink < 1 || effectiveType.includes('2g')) {
+            // Slow connection → disable video, load low-res image
+            videoEl.pause();
+            videoEl.style.opacity = 0.3;
+            imgEl.src = 'https://picsum.photos/600/300?random=6';
+            statusEl.textContent += ' ⚡ Slow connection detected';
+        } else {
+            // Fast connection → enable video, load high-res image
+            videoEl.play();
+            videoEl.style.opacity = 1;
+            imgEl.src = 'https://picsum.photos/600/300?random=10';
+            statusEl.textContent += ' ✅ Fast connection';
+        }
+    }
+
+    // Run on page load
+    adaptToNetwork();
+
+    // Listen to network changes
+    navigator.connection?.addEventListener('change', adaptToNetwork);
+</script>
+
+</body>
+</html>

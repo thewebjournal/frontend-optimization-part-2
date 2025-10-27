@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Proxy Reactive Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #61dafb;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: #1a1c24;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.4);
+        }
+
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #48c1e8;
+        }
+
+        .count {
+            font-size: 2rem;
+            margin-top: 20px;
+            color: #9be89b;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🌿 Proxy — Reactive Counter</h1>
+
+<div class="card">
+    <button id="incBtn">Increment</button>
+    <div class="count" id="count">0</div>
+</div>
+
+<script>
+    const countEl = document.getElementById('count');
+
+    function reactive(obj, onChange) {
+        return new Proxy(obj, {
+            set(target, prop, value) {
+                if (target[prop] !== value) {
+                    target[prop] = value;
+                    onChange(prop, value);
+                }
+                return true;
+            }
+        });
+    }
+
+    const state = reactive({ count: 0 }, (key, value) => {
+        countEl.textContent = value;
+        console.log(`Updated ${key}: ${value}`);
+    });
+
+    document.getElementById('incBtn').addEventListener('click', () => {
+        state.count++;
+    });
+</script>
+
+</body>
+</html>

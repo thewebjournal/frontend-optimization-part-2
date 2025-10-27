@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Workers Demo</title>
+    <style>
+        body {
+            font-family: "Inter", system-ui, sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #000);
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        h1 {
+            color: #61dafb;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: #aab3c2;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        button {
+            background: linear-gradient(135deg, #61dafb, #4caf50);
+            border: none;
+            border-radius: 12px;
+            color: #0f1117;
+            font-weight: 600;
+            padding: 14px 28px;
+            margin-top: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(97, 218, 251, 0.2);
+        }
+
+        .output {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            min-width: 280px;
+            min-height: 60px;
+            color: #61dafb;
+            font-family: "Fira Code", monospace;
+            font-size: 1.1rem;
+            white-space: pre-line;
+        }
+
+        .loader {
+            position: absolute;
+            bottom: 40px;
+            width: 100px;
+            height: 100px;
+            border: 6px solid rgba(255,255,255,0.1);
+            border-top-color: #61dafb;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<h1 class="fade-in">🧠 Web Workers — Offload Heavy Tasks</h1>
+<p class="fade-in">
+    Let’s process some data without freezing the UI.<br />
+    Click the button — the worker will square 1 million numbers in the background.
+</p>
+
+<button id="startBtn" class="fade-in">Start Heavy Task</button>
+
+<div class="output fade-in" id="output">Waiting for worker...</div>
+<div class="loader"></div>
+
+<script src="main.js" type="module"></script>
+</body>
+</html>

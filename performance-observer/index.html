@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PerformanceObserver Demo</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #eaeaea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        h1 { color: #61dafb; margin-bottom: 20px; }
+        button {
+            background: #61dafb;
+            border: none;
+            color: #0f1117;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        button:hover { background: #48c1e8; }
+        .log {
+            font-family: monospace;
+            background: #12141b;
+            border-radius: 10px;
+            padding: 12px;
+            width: 600px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ PerformanceObserver Demo</h1>
+<button id="runTask">Run Heavy Task</button>
+<div class="log" id="log"></div>
+
+<script>
+    const logEl = document.getElementById('log');
+
+    function log(message) {
+        logEl.textContent += message + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // Create PerformanceObserver
+    const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+            log(`⚠️ Long task detected: ${entry.name}, duration: ${entry.duration.toFixed(2)}ms`);
+        }
+    });
+
+    // Observe long tasks (>50ms)
+    observer.observe({ entryTypes: ['longtask'] });
+
+    // Heavy task simulation
+    function heavyWork(ms) {
+        const end = performance.now() + ms;
+        while (performance.now() < end) {}
+    }
+
+    document.getElementById('runTask').addEventListener('click', () => {
+        log('🚀 Running heavy task...');
+        heavyWork(2000);
+        log('✅ Heavy task finished');
+    });
+</script>
+
+</body>
+</html>

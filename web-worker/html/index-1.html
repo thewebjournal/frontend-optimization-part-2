@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Freeze Demo — Windows 98 style</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #0a0a0a;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: #d4d4d4;
+            overflow: hidden;
+            cursor: wait; /* песочные часы */
+        }
+
+        /* Фон в стиле старого монитора */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                    to bottom,
+                    rgba(255,255,255,0.02) 0px,
+                    rgba(255,255,255,0.02) 1px,
+                    transparent 1px,
+                    transparent 2px
+            );
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Контейнер */
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            position: relative;
+        }
+
+        /* Полупрозрачный белесый слой — как будто экран "завис" */
+        .screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.05);
+            mix-blend-mode: overlay;
+            opacity: 0.6;
+            animation: flicker 2s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 0.65; }
+        }
+
+        /* Окно Windows 98 */
+        .win98-window {
+            position: relative;
+            width: 420px;
+            background: #c0c0c0;
+            border: 2px solid #808080;
+            box-shadow: 0 0 0 2px #fff inset, 0 0 0 4px #000 inset;
+            font-size: 14px;
+            z-index: 2;
+        }
+
+        .titlebar {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: white;
+            padding: 4px 6px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 3px;
+        }
+        .btn {
+            width: 16px;
+            height: 16px;
+            background: #c0c0c0;
+            border: 1px solid #808080;
+            box-shadow: 1px 1px 0 #fff inset;
+        }
+
+        .content {
+            padding: 20px;
+            background: #e0e0e0;
+            color: #000;
+        }
+
+        .freeze-text {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        /* Имитируем полоску прогресса, застрявшую */
+        .progress-bar {
+            width: 100%;
+            height: 22px;
+            background: #c0c0c0;
+            border: 2px solid #808080;
+            box-shadow: inset 1px 1px 0 #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            position: absolute;
+            inset: 0;
+            width: 30%;
+            background: repeating-linear-gradient(
+                    -45deg,
+                    #1084d0,
+                    #1084d0 6px,
+                    #0a5aa0 6px,
+                    #0a5aa0 12px
+            );
+            animation: stuck 1.8s infinite steps(2);
+        }
+
+        @keyframes stuck {
+            0%, 80% { transform: translateX(0); }
+            100% { transform: translateX(2%); }
+        }
+
+        .hint {
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        /* Дополнительно: лёгкий шум и мерцание */
+        .noise {
+            position: absolute;
+            inset: 0;
+            background: url("https://i.ibb.co/7r9Z1HG/noise.png");
+            opacity: 0.04;
+            mix-blend-mode: overlay;
+            z-index: 3;
+            animation: static 0.4s infinite steps(2);
+            pointer-events: none;
+        }
+
+        @keyframes static {
+            from { background-position: 0 0; }
+            to { background-position: 10px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="screen">
+    <div class="win98-window">
+        <div class="titlebar">
+            <span>My Website.exe</span>
+            <div class="buttons">
+                <div class="btn"></div>
+                <div class="btn"></div>
+                <div class="btn"></div>
+            </div>
+        </div>
+        <div class="content">
+            <div class="freeze-text">Not Responding...</div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="hint">Please wait while the UI freezes like it’s 1998 💾</div>
+        </div>
+    </div>
+    <div class="noise"></div>
+</div>
+</body>
+</html>

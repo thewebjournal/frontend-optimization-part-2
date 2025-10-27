@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CompressionStream Simple Demo</title>
+    <style>
+        body { font-family: sans-serif; background: #0f1117; color: #eaeaea; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px; }
+        h1 { color: #61dafb; margin-bottom: 20px; }
+        button { background: #61dafb; border: none; color: #0f1117; padding: 10px 20px; border-radius: 10px; cursor: pointer; margin: 10px; }
+        button:hover { background: #48c1e8; }
+        .output { margin-top: 20px; font-family: monospace; background: #12141b; border-radius: 10px; padding: 12px; width: 500px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<h1>🗜️ CompressionStream Demo</h1>
+<button id="compressBtn">Compress & Decompress Text</button>
+<div class="output" id="output"></div>
+
+<script>
+    const output = document.getElementById('output');
+
+    async function compressText(text) {
+        const cs = new CompressionStream('gzip');
+        const writer = cs.writable.getWriter();
+        writer.write(new TextEncoder().encode(text));
+        writer.close();
+        const compressed = new Response(cs.readable).arrayBuffer();
+        return compressed;
+    }
+
+    async function decompressText(buffer) {
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(new Uint8Array(buffer));
+        writer.close();
+        const decompressed = new Response(ds.readable).arrayBuffer();
+        return new TextDecoder().decode(await decompressed);
+    }
+
+    document.getElementById('compressBtn').addEventListener('click', async () => {
+        const text = 'This is a large text that we want to compress. '.repeat(50);
+        output.textContent = `Original size: ${text.length} bytes\n`;
+
+        const compressed = await compressText(text);
+        output.textContent += `Compressed size: ${compressed.byteLength} bytes\n`;
+
+        const decompressed = await decompressText(compressed);
+        output.textContent += `Decompressed matches original: ${decompressed === text}`;
+    });
+</script>
+
+</body>
+</html>
